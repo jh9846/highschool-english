@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>한 문단 영어</title>
+<meta name="claude:search" content="고등학생을 위한 영어 독해 앱. 모의고사·수능 수준 지문을 읽고, 단어를 눌러 뜻을 보고, 해석을 확인하고, 단어장에서 암기한다.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3ef;--card:#fff;--ink:#17263d;--sub:#566579;--line:#cbd8d0;--mark:#ffe566;--on:#17263d;--onT:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a26;--card:#182535;--ink:#e8eef5;--sub:#9fb0c3;--line:#31445a;--mark:#7a651a;--on:#e8eef5;--onT:#101a26;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a26;--card:#182535;--ink:#e8eef5;--sub:#9fb0c3;--line:#31445a;--mark:#7a651a;--on:#e8eef5;--onT:#101a26;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:40rem;margin:auto;padding:16px 16px 140px}
+h1{font-size:1.4rem;margin:4px 0 12px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+button[aria-pressed="true"],.primary{background:var(--on);color:var(--onT);border-color:var(--on)}
+button:focus-visible,.w:focus-visible{outline:3px solid #3b82f6}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:20px 18px}
+.en{font:1.13rem/2 "Source Serif 4",Georgia,serif;margin:0}
+.w{cursor:pointer;border-radius:3px}
+.w.saved{border-bottom:2px dotted var(--sub)}
+.w.sel{background:var(--mark)}
+.ko{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+#pop{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:3px solid var(--mark);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+#pop div{max-width:40rem;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
+li{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+ul{padding:0;margin:0}
+.term{flex:1;text-align:left;border:0;background:none;padding:0;color:var(--ink)}
+.term b{font:600 1.15rem "Source Serif 4",Georgia,serif;display:block}
+.term span{color:var(--sub)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>한 문단 영어</h1>
+<nav class="row">
+<button id="tRead" aria-pressed="true">지문 읽기</button>
+<button id="tVoca" aria-pressed="false">단어장 <span id="count">0</span></button>
+</nav>
+<section id="read">
+<div class="row" style="align-items:center;justify-content:space-between"><button class="primary" id="start">시작</button><b id="timer" style="font:600 1.6rem ui-monospace,monospace;font-variant-numeric:tabular-nums">00:00</b></div>
+<p id="info"></p>
+<div id="body" hidden>
+<article class="paper">
+<p class="en" id="en"></p>
+<div class="ko" id="ko" hidden></div>
+</article>
+<div class="row" style="margin-top:12px"><button class="primary" id="koBtn">해석 보기</button><button id="known">아는 지문 (삭제)</button></div>
+</div>
+<div class="row" style="margin-top:24px"><button id="gen" hidden>새 지문 5개 만들기</button><button id="restore" hidden></button></div>
+<p id="status" aria-live="polite"></p>
+</section>
+<section id="voca" hidden>
+<div class="row"><button id="hideAll">뜻 모두 가리기</button></div>
+<ul id="list"></ul>
+</section>
+</main>
+<div id="pop" hidden><div><span id="mean" aria-live="polite"></span><span style="display:flex;gap:6px;flex:none"><button class="primary" id="save"></button><button id="close">닫기</button></span></div></div>
+<script>
+const P=[
+{t:"1. 실패와 학습",
+en:"Many students believe that making mistakes is a sign of weak ability. However, research in learning science suggests that errors can play a valuable role in building lasting knowledge. When we attempt to answer a question before studying it, we activate what we already know. Even if our guess turns out to be wrong, the effort prepares our minds to absorb the correct answer. In contrast, simply reading the same material again often creates an illusion of mastery. The information feels familiar, so we assume that we will be able to recall it later. Yet familiarity is not the same as understanding. Struggling to retrieve an idea may be uncomfortable, but that very difficulty strengthens memory. Therefore, students should not avoid situations in which they might fail. A mistake that is examined carefully can become one of the most powerful teachers.",
+ko:"많은 학생들은 실수를 하는 것이 능력이 부족하다는 표시라고 믿는다. 그러나 학습 과학 연구는 오류가 오래 지속되는 지식을 쌓는 데 귀중한 역할을 할 수 있음을 시사한다. 공부하기 전에 질문에 답하려고 시도할 때, 우리는 이미 알고 있는 것을 활성화한다. 비록 추측이 틀린 것으로 드러나더라도, 그 노력은 우리의 정신이 정답을 흡수할 준비를 하게 한다. 반면에, 같은 자료를 단순히 다시 읽는 것은 흔히 숙달했다는 착각을 만든다. 정보가 친숙하게 느껴져서, 우리는 나중에 그것을 기억해 낼 수 있을 것이라고 가정한다. 하지만 친숙함은 이해와 같지 않다. 어떤 개념을 떠올리려 애쓰는 것은 불편할 수 있지만, 바로 그 어려움이 기억을 강화한다. 그러므로 학생들은 실패할지도 모르는 상황을 피해서는 안 된다. 주의 깊게 검토된 실수는 가장 강력한 스승 중 하나가 될 수 있다."},
+{t:"2. 선택의 역설",
+en:"It is commonly assumed that having more options always leads to greater satisfaction. At first glance, this idea seems reasonable because a wider range increases the chance of finding exactly what we want. In reality, however, an abundance of choices can place a heavy burden on the mind. Comparing dozens of similar products requires considerable time and attention. As a result, some people postpone their decision or give up entirely. Even those who manage to choose may remain troubled by the alternatives they rejected. They imagine that another option might have been better, which reduces the pleasure of what they actually have. This does not mean that freedom of choice is harmful in itself. Rather, it implies that sensible limits can help us decide with confidence. Knowing when something is good enough may be wiser than endlessly searching for the best.",
+ko:"더 많은 선택지를 갖는 것이 항상 더 큰 만족으로 이어진다고 흔히 가정된다. 언뜻 보기에, 범위가 넓을수록 우리가 원하는 것을 정확히 찾을 가능성이 커지므로 이 생각은 타당해 보인다. 그러나 실제로는, 선택지의 풍부함은 정신에 무거운 부담을 줄 수 있다. 수십 개의 비슷한 제품을 비교하는 것은 상당한 시간과 주의를 필요로 한다. 그 결과, 어떤 사람들은 결정을 미루거나 완전히 포기한다. 간신히 선택을 한 사람들조차 자신이 거절한 대안들 때문에 계속 괴로워할 수 있다. 그들은 다른 선택이 더 나았을지도 모른다고 상상하는데, 이는 실제로 가진 것의 즐거움을 감소시킨다. 이것은 선택의 자유가 그 자체로 해롭다는 뜻이 아니다. 오히려, 합리적인 제한이 우리가 자신 있게 결정하도록 도울 수 있음을 암시한다. 언제 어떤 것이 충분히 좋은지를 아는 것이 끝없이 최고를 찾는 것보다 더 현명할지도 모른다."}
+];
+const D=Object.fromEntries(`a=하나의|ability=능력|able=~할 수 있는|absorb=흡수하다|abundance=풍부함, 많음|activate=활성화하다|actually=실제로|again=다시|already=이미|alternatives=대안들|always=항상|an=하나의|and=그리고|another=또 다른|answer=답; 대답하다|are=~이다|as=~로서 (as a result: 그 결과)|assume=가정하다, 추정하다|assumed=가정되는|at=~에 (at first glance: 언뜻 보기에)|attempt=시도하다|attention=주의, 집중|avoid=피하다|be=~이다, 되다|because=~때문에|become=~이 되다|been=be의 과거분사|before=~전에|believe=믿다|best=최고의 (것)|better=더 나은|building=쌓는 것, 구축|burden=부담, 짐|but=그러나|by=~에 의해|can=~할 수 있다|carefully=주의 깊게|chance=가능성, 기회|choice=선택|choices=선택지들|choose=선택하다|commonly=흔히|comparing=비교하는 것|confidence=자신감, 확신|considerable=상당한|contrast=대조 (in contrast: 반면에)|correct=올바른|creates=만들어 내다|decide=결정하다|decision=결정|difficulty=어려움|does=do의 3인칭 단수|dozens=수십|effort=노력|endlessly=끝없이|enough=충분히|entirely=완전히|errors=오류들|even=심지어 (even if: 비록 ~일지라도)|exactly=정확히|examined=검토된|fail=실패하다|familiar=친숙한|familiarity=친숙함|feels=~하게 느껴지다|finding=찾는 것|first=처음의|freedom=자유|give=주다 (give up: 포기하다)|glance=흘긋 봄|good=좋은|greater=더 큰|guess=추측|harmful=해로운|have=가지다|having=가지는 것|heavy=무거운|help=돕다|however=그러나|idea=생각, 개념|if=만약 ~라면|illusion=착각, 환상|imagine=상상하다|implies=암시하다, 의미하다|in=~안에, ~에서|increases=증가시키다|information=정보|is=~이다|it=그것|itself=그 자체|knowing=아는 것|knowledge=지식|know=알다|lasting=지속적인|later=나중에|leads=이끌다 (lead to: ~로 이어지다)|learning=학습|limits=제한|make=만들다|making=(실수를) 하는 것|manage=간신히 해내다|many=많은|mastery=숙달, 통달|material=자료|may=~일지도 모른다|mean=의미하다|memory=기억(력)|might=~일지도 모른다|mind=정신, 마음|minds=정신, 마음|mistake=실수|mistakes=실수들|more=더 많은|most=가장|not=~아니다|of=~의|often=자주, 흔히|one=하나|option=선택지|options=선택지들|or=또는|our=우리의|out=밖으로 (turn out: ~로 드러나다)|people=사람들|place=놓다, 지우다|play=(역할을) 하다|pleasure=즐거움|postpone=미루다, 연기하다|powerful=강력한|prepares=준비시키다|products=제품들|question=질문|range=범위|rather=오히려|reading=읽는 것|reality=현실 (in reality: 실제로)|reasonable=타당한, 합리적인|recall=기억해 내다|reduces=감소시키다|rejected=거절했다|remain=여전히 ~이다|requires=필요로 하다|research=연구|result=결과|retrieve=(기억을) 되찾다, 인출하다|role=역할|same=같은|satisfaction=만족|science=과학|searching=찾는 것|seems=~처럼 보이다|sensible=분별 있는, 합리적인|should=~해야 한다|sign=표시, 징후|similar=비슷한|simply=단순히|situations=상황들|so=그래서|some=어떤, 일부의|something=어떤 것|strengthens=강화하다|struggling=애쓰는 것|students=학생들|studying=공부하는 것|suggests=시사하다, 제안하다|teachers=스승들|than=~보다|that=~라는 것; 그|the=그|their=그들의|them=그들을|therefore=그러므로|they=그들|this=이, 이것|those=~하는 사람들|time=시간|to=~하기 위해, ~에게|troubled=괴로워하는|turns=돌다 (turns out: ~로 드러나다)|uncomfortable=불편한|understanding=이해|up=위로 (give up: 포기하다)|valuable=귀중한|very=바로 그, 매우|want=원하다|we=우리|weak=약한, 부족한|what=~하는 것|when=~할 때, 언제|which=그리고 그것은 (관계대명사)|who=~하는 (관계대명사)|wider=더 넓은|will=~할 것이다|wiser=더 현명한|with=~와 함께, ~을 가지고|wrong=틀린|yet=하지만`.split("|").map(s=>s.split("=")));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let G=load("gen-v1",[]),X=load("known-v1",[]),timer=0,ai=null,busy=false;
+G.forEach(p=>{P.push(p);for(const k in p.w)D[k]??=p.w[k]});
+const pool=()=>P.filter(p=>!X.includes(p.t));
+function info(){$("info").textContent=`1단계 지문 ${P.length}/100개 · 출제 대상 ${pool().length}개`;$("restore").hidden=!X.length;$("restore").textContent=`삭제한 지문 ${X.length}개 되살리기`;$("start").disabled=!pool().length}
+function stop(){clearInterval(timer)}
+function start(){const c=pool();if(!c.length)return;show(P.indexOf(c[Math.random()*c.length|0]));$("body").hidden=false;$("start").textContent="다음 지문 시작";stop();
+const t0=Date.now(),tick=()=>{const n=(Date.now()-t0)/1000|0;$("timer").textContent=String(n/60|0).padStart(2,"0")+":"+String(n%60).padStart(2,"0")};tick();timer=setInterval(tick,250)}
+async function make(){if(busy)return;busy=true;$("gen").disabled=true;let done=0;
+try{for(;done<5&&P.length<100;done++){$("status").textContent=`지문 만드는 중 (${done+1}/5)…`;
+const p=await ai.json(`Write one original English reading passage for Korean high school students (level 1: Korean mock exam / CSAT), one paragraph of about 10 sentences. Topic: a random one from science, psychology, society, art, environment, economy or philosophy. Avoid these titles: ${P.map(x=>x.t).join(", ")}. Return only JSON {"t":"short Korean title","en":"passage","ko":"full natural Korean translation","w":{"word":"Korean meaning in this context"}}. "w" must contain every distinct word of the passage, lowercase, exactly as it appears; split hyphenated words.`,{cache:false});
+if(!p||![p.t,p.en,p.ko].every(x=>typeof x==="string")||!p.w)throw 0;
+if(P.some(x=>x.t===p.t))p.t+=` ${P.length+1}`;
+G.push(p);P.push(p);for(const k in p.w)D[k]??=String(p.w[k]);
+if(!put("gen-v1",G))$("status").textContent="저장 공간이 부족해요";info()}
+$("status").textContent=`${done}개를 추가했어요`}
+catch(e){$("status").textContent=`${done}개 추가 후 멈췄어요. 잠시 뒤 다시 눌러 주세요.`}
+busy=false;$("gen").disabled=P.length>=100;info()}
+const $=id=>document.getElementById(id),KEY="voca-v1";
+let V=[],cur=0,sel="",hide=false,open=new Set;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s))V=s}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(V))}catch(e){}$("count").textContent=V.length};
+function el(tag,text,fn){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(fn)e.onclick=fn;return e}
+function closePop(){sel="";$("pop").hidden=true;mark()}
+function mark(){document.querySelectorAll(".w").forEach(s=>{const w=s.dataset.w;s.classList.toggle("saved",V.includes(w));s.classList.toggle("sel",w===sel)})}
+function pick(w){sel=w;const m=$("mean");m.replaceChildren(el("b",w),el("br"),D[w]||"뜻 정보가 없어요");$("save").textContent=V.includes(w)?"저장됨":"단어장에 담기";$("save").disabled=V.includes(w)||!D[w];$("pop").hidden=false;mark()}
+function show(i){cur=i;const en=$("en");en.replaceChildren();
+P[i].en.split(/([A-Za-z]+)/).forEach((part,k)=>{if(k%2){const s=el("span",part,()=>pick(part.toLowerCase()));s.className="w";s.tabIndex=0;s.dataset.w=part.toLowerCase();s.onkeydown=e=>{if(e.key==="Enter")s.click()};en.append(s)}else en.append(part)});
+$("ko").textContent=P[i].ko;$("ko").hidden=true;$("koBtn").textContent="해석 보기";
+closePop()}
+function list(){const u=$("list");u.replaceChildren();
+if(!V.length)u.append(el("p","아직 담은 단어가 없어요. 지문에서 모르는 단어를 눌러 담아 보세요."));
+V.forEach(w=>{const li=el("li"),t=el("button",null,()=>{open.has(w)?open.delete(w):open.add(w);list()});t.className="term";
+t.append(el("b",w),el("span",hide&&!open.has(w)?"눌러서 뜻 확인":D[w]));
+li.append(t,el("button","외웠어요 (삭제)",()=>{V=V.filter(x=>x!==w);store();list()}));u.append(li)})}
+function tab(v){$("read").hidden=v;$("voca").hidden=!v;$("tRead").setAttribute("aria-pressed",!v);$("tVoca").setAttribute("aria-pressed",v);closePop();if(v)list()}
+$("tRead").onclick=()=>tab(false);$("tVoca").onclick=()=>tab(true);
+$("koBtn").onclick=()=>{stop();const k=$("ko");k.hidden=!k.hidden;$("koBtn").textContent=k.hidden?"해석 보기":"해석 숨기기"};
+$("save").onclick=()=>{if(!V.includes(sel)){V.push(sel);store();pick(sel)}};
+$("close").onclick=closePop;
+$("hideAll").onclick=()=>{hide=!hide;open.clear();$("hideAll").textContent=hide?"뜻 모두 보기":"뜻 모두 가리기";list()};
+store();info();
+$("start").onclick=start;$("gen").onclick=make;
+$("known").onclick=()=>{X.push(P[cur].t);put("known-v1",X);stop();closePop();$("body").hidden=true;$("timer").textContent="00:00";$("start").textContent="시작";info()};
+$("restore").onclick=()=>{X=[];put("known-v1",X);info()};
+window.claude?.use("sample").then(x=>{if(x){ai=x;$("gen").hidden=false;$("gen").disabled=P.length>=100}});
+</script>
+</body>
+</html>
